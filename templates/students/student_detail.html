@@ -1,0 +1,133 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+    {% load static %}
+    
+    <style>
+        /* Base background matches the form for consistency */
+        body {
+            background-color: #f0f4f8; 
+        }
+
+        /* Profile Card Styling: Similar to form, but slightly emphasized for a profile */
+        .profile-card {
+            background: #ffffff;
+            border: none;
+            border-radius: 1.5rem; 
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15), 0 0 0 5px rgba(102, 126, 234, 0.05); 
+            padding: 3rem;
+            transition: all 0.3s ease;
+        }
+
+        /* Profile Header/Avatar space */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .profile-name {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #4c51bf; /* Primary blue color */
+            margin-bottom: 0.25rem;
+        }
+
+        /* Detail List Styling */
+        .details-list dt {
+            font-weight: 600;
+            color: #4a5568; /* Dark gray for labels */
+            padding-top: 0.5rem;
+        }
+        
+        .details-list dd {
+            padding-top: 0.5rem;
+            color: #2d3748; /* Slightly darker for values */
+        }
+        
+        /* Action Button Styling (Edit/Delete) */
+        .action-button {
+            border-radius: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* **NEW: Guidance Action Button (The Link to the new Form)** */
+        .guidance-button {
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            border-radius: 0.75rem;
+            border: none;
+            /* Guidance Purple Gradient (Matches the form's submit button) */
+            background: linear-gradient(45deg, #6b46c1 0%, #805ad5 100%); 
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .guidance-button:hover {
+            opacity: 0.9;
+            box-shadow: 0 4px 15px rgba(107, 70, 193, 0.4);
+        }
+    </style>
+
+    <div class="row justify-content-center my-5">
+        <div class="col-12 col-lg-10 col-xl-8">
+            <div class="card profile-card mx-auto">
+                <div class="card-body">
+
+                    <div class="profile-header">
+                        <div class="mb-3">
+                            <h1 style="font-size: 4rem;">🎓</h1> 
+                        </div>
+                        
+                        <h2 class="profile-name">
+                            {{ student.first_name }} {{ student.last_name }}
+                        </h2>
+                        <p class="text-muted mb-0">
+                            **ID:** {{ student.student_id }} &bull; **Level:** {{ student.get_level_display }}
+                        </p>
+                    </div>
+
+                    <h4 class="mb-4 text-primary">Student Academic & Contact Details</h4>
+                    <dl class='row details-list'>
+                        <dt class='col-sm-3'>📧 Email</dt>
+                        <dd class='col-sm-9'>{{ student.email }}</dd>
+                        
+                        <dt class='col-sm-3'>📚 Course</dt>
+                        <dd class='col-sm-9'>{{ student.course }}</dd>
+                        
+                        <dt class='col-sm-3'>🗓️ Enrolled</dt>
+                        <dd class='col-sm-9'>{{ student.enrolled_date|date:"F j, Y" }}</dd>
+                    </dl>
+
+                    <hr class="my-4">
+                    
+                    <h4 class="mb-3 text-primary">Guidance/Administrative Notes</h4>
+                    <p class="alert alert-light border border-secondary p-3 rounded-3 text-dark">
+                        {% if student.notes %}
+                            {{ student.notes|linebreaksbr }}
+                        {% else %}
+                            <em class="text-muted">No specific administrative notes recorded for this student.</em>
+                        {% endif %}
+                    </p>
+                    
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                      
+                        <div class="btn-group mb-2" role="group">
+                            <a class='btn btn-outline-secondary action-button' 
+                               href='{% url "students:student_edit" student.pk %}'>
+                                📝 Edit Profile
+                            </a>
+                            <a class='btn btn-danger action-button' 
+                               href='{% url "students:student_delete" student.pk %}'>
+                                🗑️ Delete Student
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

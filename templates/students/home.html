@@ -1,0 +1,245 @@
+{% extends 'students/base.html' %}
+{% block content %}
+
+    <!-- Custom CSS for Home Dashboard specific styles -->
+    <style>
+        :root {
+            --cc-primary: #4c51bf;
+            --cc-primary-light: #667eea;
+            --cc-secondary: #f093fb;
+            --cc-accent: #f5576c;
+            --cc-card-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            --cc-gradient: linear-gradient(135deg, var(--cc-primary), var(--cc-secondary));
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Enhanced card styling with animations */
+        .creative-card {
+            border-radius: 1.5rem;
+            border: none;
+            box-shadow: var(--cc-card-shadow);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .creative-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .creative-card:hover::before {
+            left: 100%;
+        }
+        
+        .creative-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Hero Card with background pattern */
+        .hero-card {
+            background: var(--cc-gradient);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            transform: translate(50%, -50%);
+        }
+
+        /* Stat Card with icon integration */
+        .stat-card {
+            background: linear-gradient(145deg, #e6e6fa, #ffffff);
+            border: 1px solid #d1d9e6;
+            text-align: center;
+        }
+        
+        .stat-value {
+            color: var(--cc-primary);
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Quick actions with creative list */
+        .quick-actions-list .list-group-item {
+            border: none;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+        
+        .quick-actions-list .list-group-item:hover {
+            background: rgba(76, 81, 191, 0.1);
+            transform: translateX(10px);
+        }
+        
+        .quick-actions-list .list-group-item a {
+            text-decoration: none;
+            font-weight: 500;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        
+        .quick-actions-list .list-group-item a:hover {
+            color: var(--cc-primary);
+        }
+
+        /* Vision and Mission cards with unique styling */
+        .vision-card, .mission-card, .values-card {
+            background: linear-gradient(135deg, #e0f7fa, #ffffff);
+            border-left: 5px solid var(--cc-accent);
+        }
+
+        /* Floating animation for icons */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Responsive grid for cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Button enhancements */
+        .btn-creative {
+            background: var(--cc-gradient);
+            border: none;
+            border-radius: 2rem;
+            padding: 0.75rem 2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-creative:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+    </style>
+
+    <!-- Full-width Hero Section -->
+    <div class="container-fluid p-0 mb-5">
+        <div class="hero-card creative-card text-center py-5">
+            <div class="container">
+                <h1 class="display-4 fw-bolder mb-3">
+                    <i class="fa fa-compass floating me-3"></i>Welcome to Consolatrix Guidance Portal
+                </h1>
+                <p class="lead mb-4">
+                    Accessing the portal to display all students who have records in the guidance office, showing their details in one organized list.
+                </p>
+                <div>
+                    {% if user.is_authenticated %}
+                        <a class="btn btn-creative btn-lg fw-bold text-white" href="{% url 'students:student_list' %}">
+                            <i class="fa fa-chart-line me-2"></i> Access Dashboard
+                        </a>
+                    {% else %}
+                        <a class="btn btn-creative btn-lg fw-bold text-white" href="{% url 'students:login' %}">
+                            <i class="fa fa-sign-in-alt me-2"></i> Secure Login
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="container">
+        <div class="card-grid">
+            <!-- Quick Actions Card -->
+            <div class="creative-card p-4">
+                <div class="card-body">
+                    <h5 class="text-primary mb-3">
+                        <i class="fa fa-bolt floating me-2"></i> Quick Actions
+                    </h5>
+                    <ul class="list-group list-group-flush quick-actions-list">
+                        <li class="list-group-item">
+                            <i class="fa fa-plus-circle text-success me-2"></i> 
+                            <a href="{% url 'students:student_add' %}">Add new students guidance record</a>
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fa fa-list text-primary me-2"></i> 
+                            <a href="{% url 'students:student_list' %}">View and edit all students list</a>
+                        </li>
+                        <li class="list-group-item">
+                            <i class="fa fa-user-plus text-warning me-2"></i> 
+                            <a href="{% url 'students:signup' %}">Register a new admin account</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Vision Card -->
+            <div class="creative-card vision-card p-4">
+                <div class="card-body">
+                    <h5 class="text-info mb-3">
+                        <i class="fa fa-eye floating me-2"></i> Vision
+                    </h5>
+                    <p class="text-secondary">
+                        Consolatrix College of Toledo City, Inc. envisions a life-giving and innovating education ministry committed to transforming community of learners into Christ-centered Augustinian Recollect Stewards.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Core Values Card -->
+            <div class="creative-card values-card p-4">
+                <div class="card-body">
+                    <h5 class="text-success mb-3">
+                        <i class="fa fa-heart floating me-2"></i> CCTC CORE VALUES
+                    </h5>
+                    <p class="text-secondary">
+                        <strong>C</strong> - CHRIST-CENTERED<br>
+                        <strong>C</strong> - COMPASSION<br>
+                        <strong>T</strong> - TENACITY<br>
+                        <strong>C</strong> - COMMITMENT
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Mission Card -->
+            <div class="creative-card mission-card p-4">
+                <div class="card-body">
+                    <h5 class="text-danger mb-3">
+                        <i class="fa fa-target floating me-2"></i> Mission
+                    </h5>
+                    <ul class="list-unstyled text-secondary">
+                        <li class="mb-2"><i class="fa fa-check-circle text-success me-2"></i> Strengthen fraternal charity through God-filled friendship and renewed evangelization;</li>
+                        <li class="mb-2"><i class="fa fa-check-circle text-success me-2"></i> Facilitate the integral development of the learners towards transformation through current researches, relevant curricular offerings and responsive community extension services;</li>
+                        <li class="mb-2"><i class="fa fa-check-circle text-success me-2"></i> Fortify leadership and professional development of stakeholders through continuing education and intensive Augustinian Recollect spirituality;</li>
+                        <li class="mb-2"><i class="fa fa-check-circle text-success me-2"></i> Develop a community of Christ-centered Augustinian Recollect Stewards who are environmentally caring and global leaders; and</li>
+                        <li><i class="fa fa-check-circle text-success me-2"></i> Nurture one another in the shared mission for the sustainability of the AR, school and social relevance of programs and services.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

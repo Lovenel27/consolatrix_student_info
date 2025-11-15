@@ -1,0 +1,264 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+{% load static %}
+
+<style>
+/* 🎨 THEME: Vibrant Tech Form */
+
+/* --- Global Styles & Background --- */
+body {
+    /* Subtle, professional background */
+    background: #f0f4f8; 
+    font-family: 'Poppins', sans-serif; /* Modern, clean font */
+    color: #333;
+}
+
+/* --- Main Card Container --- */
+.tech-card-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 35px 40px;
+    background: #ffffff;
+    border-radius: 1.5rem;
+    /* Soft, floating shadow effect */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); 
+    border-left: 8px solid #007bff; /* Primary blue accent */
+    transition: all 0.4s ease;
+}
+.tech-card-container:hover {
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+}
+
+/* --- Header & Title --- */
+.tech-title {
+    color: #007bff; /* Deep primary color for focus */
+    text-align: left;
+    font-size: 2.2em;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+.tech-subtitle {
+    color: #6c757d;
+    text-align: left;
+    margin-bottom: 30px;
+    font-size: 1.05em;
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 15px;
+}
+
+/* --- Section Headers (A more prominent divider) --- */
+.form-section {
+    margin-bottom: 30px;
+    padding-top: 15px;
+}
+.form-section h5 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 20px;
+    position: relative;
+    padding-left: 30px;
+}
+/* Visual marker for the section */
+.form-section h5::before {
+    content: '★'; /* Simple icon or shape */
+    position: absolute;
+    left: 0;
+    color: #007bff; /* Blue accent */
+    font-size: 1.2rem;
+    top: -2px;
+}
+
+/* --- Form Fields --- */
+.form-field-group {
+    margin-bottom: 20px;
+}
+.form-field-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #495057;
+    font-size: 0.9em;
+}
+.form-field-group input,
+.form-field-group select,
+.form-field-group textarea {
+    width: 100%;
+    padding: 12px 18px;
+    border: 1px solid #ced4da;
+    border-radius: 0.5rem;
+    background-color: #f8f9fa;
+    color: #333;
+    transition: all 0.3s ease;
+    font-size: 1em;
+}
+.form-field-group input:focus,
+.form-field-group select:focus,
+.form-field-group textarea:focus {
+    border-color: #007bff;
+    outline: none;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* --- Textarea specific style --- */
+textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+/* --- Field Errors --- */
+.form-error {
+    color: #dc3545; /* Red for errors */
+    font-size: 0.85em;
+    margin-top: 5px;
+    font-weight: 500;
+}
+
+/* --- Buttons --- */
+.action-buttons {
+    display: flex;
+    justify-content: flex-end; /* Align buttons to the right */
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.save-button {
+    padding: 12px 30px;
+    font-weight: 600;
+    font-size: 1em;
+    border: none;
+    border-radius: 0.6rem;
+    /* Gradient for a vibrant look */
+    background: linear-gradient(45deg, #007bff 0%, #00bcd4 100%); 
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+.save-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 123, 255, 0.4);
+    background: linear-gradient(45deg, #0069d9 0%, #0097a7 100%);
+}
+
+.btn-cancel {
+    padding: 12px 30px;
+    border-radius: 0.6rem;
+    border: 1px solid #adb5bd;
+    background-color: #e9ecef;
+    color: #495057;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1em;
+}
+.btn-cancel:hover {
+    background-color: #dee2e6;
+    color: #333;
+}
+
+/* --- Non-field error block styling --- */
+.global-error-block {
+    margin-bottom: 25px;
+    border: 2px solid #ffc107; /* Warning yellow border */
+    padding: 20px;
+    border-radius: 0.75rem;
+    background-color: #fff3cd;
+    color: #856404;
+}
+.global-error-block strong {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 5px;
+}
+.global-error-block ul {
+    list-style: disc;
+    margin-left: 20px;
+    padding-left: 0;
+}
+
+/* --- Responsive Layout --- */
+@media (max-width: 768px) {
+    .tech-card-container {
+        margin: 20px auto;
+        padding: 25px 20px;
+    }
+    .action-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .save-button, .btn-cancel {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+<div class="tech-card-container">
+    <h2 class="tech-title">🚀 {{ title|default:"Student Enrollment Form" }}</h2>
+    <p class="tech-subtitle">Kindly provide the required information for profile setup.</p>
+
+    <form method="post" class="row g-4">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="col-12 global-error-block">
+                <strong>Hold on! We found a few issues:</strong>
+                <ul>
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <div class="col-12 form-section">
+            <h5>Personal Profile</h5>
+            <div class="row g-3">
+                <div class="col-lg-4 col-md-6 form-field-group">{{ form.student_id.label_tag }}{{ form.student_id }}</div>
+                <div class="col-lg-4 col-md-6 form-field-group">{{ form.first_name.label_tag }}{{ form.first_name }}</div>
+                <div class="col-lg-4 col-md-12 form-field-group">{{ form.last_name.label_tag }}{{ form.last_name }}</div>
+            </div>
+        </div>
+        
+        {% for field in form.visible_fields %}
+            {% if field.errors %}
+                <div class="col-12">
+                    {% for error in field.errors %}
+                        <p class="form-error">❌ {{ field.label }}: {{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <div class="col-12 form-section">
+            <h5>Program & Contact Details</h5>
+            <div class="row g-3">
+                <div class="col-md-6 form-field-group">{{ form.email.label_tag }}{{ form.email }}</div>
+                <div class="col-md-6 form-field-group">{{ form.course.label_tag }}{{ form.course }}</div>
+                <div class="col-md-4 form-field-group">{{ form.level.label_tag }}{{ form.level }}</div>
+                <div class="col-md-4 form-field-group">{{ form.enrolled_date.label_tag }}{{ form.enrolled_date }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 form-section">
+            <h5>Additional Notes</h5>
+            <div class="form-field-group">{{ form.notes.label_tag }}{{ form.notes }}</div>
+        </div>
+
+        <div class="col-12 action-buttons">
+            <a href="{% url 'students:student_list' %}" class="btn-cancel">Cancel</a>
+            <button type="submit" class="save-button">
+                {% if title == "Add Student" %}Submit Enrollment{% else %}Save Profile Changes{% endif %}
+            </button>
+        </div>
+
+        {% for field in form.hidden_fields %}
+            {{ field }}
+        {% endfor %}
+    </form>
+</div>
+
+{% endblock %}

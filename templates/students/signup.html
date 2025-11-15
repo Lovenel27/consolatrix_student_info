@@ -1,0 +1,181 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+    <!-- Custom CSS for the creative touch and overriding form-as-p defaults -->
+    <style>
+        /* A subtle background to make the card pop (Consistent with login.html) */
+        body {
+            background-color: #f0f4f8; /* Light gray-blue */
+        }
+        
+        /* Main card styling: Deep shadow, large radius, and a transition for a lift effect */
+        .creative-login-card {
+            background: #ffffff;
+            border: none;
+            border-radius: 1.5rem; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), 0 0 0 5px rgba(76, 81, 191, 0.1); 
+            transition: all 0.3s ease;
+        }
+        
+        .creative-login-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2), 0 0 0 7px rgba(76, 81, 191, 0.15);
+        }
+
+        /* Gradient Button Styling (Common structure) */
+        .creative-button {
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .creative-button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* SIGN UP Button Specific Gradient (Green/Teal Success Theme) */
+        .signup-button {
+            /* Using a deep teal/green gradient for success/registration */
+            background: linear-gradient(90deg, #38a169 0%, #48bb78 100%); 
+        }
+        
+        /* 1. Base style for the input group container (now relative for absolute positioning) */
+        .creative-input-group {
+            position: relative;
+            /* Ensures proper stacking context */
+            z-index: 1; 
+        }
+
+        /* 2. Style for the absolute-positioned label and icon inside the field */
+        .input-placeholder-label {
+            position: absolute;
+            left: 1rem; /* Adjust positioning within the input field */
+            top: 50%;
+            transform: translateY(-50%);
+            color: #718096; /* Muted color for the label */
+            pointer-events: none; /* Allows clicks to pass through to the input */
+            font-size: 0.9rem;
+            transition: opacity 0.3s ease;
+            z-index: 2; /* Place above the input but below the focus ring */
+        }
+        
+        /* 3. Robustly target the input field rendered by {{ field }} */
+        .creative-input-group input {
+            /* Ensures it looks like a form-control */
+            display: block;
+            width: 100%;
+            /* IMPORTANT: Increased left padding to clear the icon/label */
+            padding: 0.75rem 1rem 0.75rem 7.5rem; 
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #495057;
+            background-color: #fff;
+            background-clip: padding-box;
+            
+            /* Custom styling for input group placement */
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem; /* Full radius on the input field */
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            height: auto; 
+        }
+        
+        .creative-input-group input:focus {
+            border-color: #4c51bf;
+            box-shadow: 0 0 0 2px rgba(76, 81, 191, 0.2);
+            outline: none;
+            z-index: 3;
+        }
+        
+        /* Hide the standard Django label */
+        .visually-hidden {
+            display: none !important; 
+        }
+    </style>
+
+    <div class="row justify-content-center mt-5 pt-lg-5">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+            <div class="card creative-login-card mx-auto p-4 p-md-5">
+                <div class="card-body">
+                    
+                    <!-- Branded Header Section -->
+                    <div class="text-center mb-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#4c51bf" class="bi bi-mortarboard-fill mb-3" viewBox="0 0 16 16">
+                          <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0l7.5-3a.5.5 0 0 0 .025-.917z"/>
+                          <path d="M4.176 9.032a.5.5 0 0 0-.07.822l.142.17c.365.45.956.784 1.704.975.602.154 1.254.237 1.942.237.688 0 1.34-.083 1.942-.237.748-.191 1.339-.525 1.704-.975l.142-.17a.5.5 0 0 0-.07-.822c-.443-.373-.972-.596-1.57-.743-.585-.145-1.21-.223-1.872-.223-.662 0-1.287.078-1.872.223-.598.147-1.127.37-1.57.743z"/>
+                          <path d="M4.685 11.758c-.768.176-1.482.47-2.146.852a.5.5 0 0 0-.17.653l.142.171c.21.254.341.56.341.916a.5.5 0 0 0 .5.5h8.224a.5.5 0 0 0 .5-.5c0-.356.131-.662.341-.916l.142-.17c-.201-.24-.46-.438-.767-.584-.255-.122-.533-.198-.816-.251z"/>
+                        </svg>
+                        <h2 class="fw-bolder mb-0 text-dark">Create Your Account</h2>
+                        <p class="text-muted mt-2">Sign up to manage student records at Consolatrix College.</p>
+                    </div>
+
+                    <form method="post" class="form-group">
+                        {% csrf_token %}
+                        
+                        <!-- Iterate over form fields to apply custom styling and icons -->
+                        {% for field in form %}
+                            <div class="mb-4">
+                                {% if field.errors %}
+                                    <div class="alert alert-danger p-2 small" role="alert">{{ field.errors }}</div>
+                                {% endif %}
+                                
+                                <!-- Standard Django label, hidden via CSS -->
+                                <label for="{{ field.id_for_label }}" class="visually-hidden">{{ field.label }}</label>
+
+                                <div class="input-group creative-input-group">
+                                    
+                                    <!-- NEW: Absolutely Positioned Icon + Visible Label Text -->
+                                    <span class="input-placeholder-label d-flex align-items-center gap-2">
+                                        {% if field.name == 'username' %}
+                                            <!-- User Icon -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/></svg>
+                                            <span>Username</span>
+                                        {% elif field.name == 'email' %}
+                                            <!-- Email Icon -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.57L16 11.801V4.697z"/></svg>
+                                            <span>Email Address</span>
+                                        {% elif field.name == 'password' %}
+                                            <!-- Lock Icon -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m-2 7h4v5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm3-6h2V3a1 1 0 0 0-1-1h-1z"/></svg>
+                                            <span>Password</span>
+                                        {% elif field.name == 'password2' %}
+                                            <!-- Lock Icon (for confirmation) -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m-2 7h4v5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm3-6h2V3a1 1 0 0 0-1-1h-1z"/></svg>
+                                            <span>Confirm Password</span>
+                                        {% else %}
+                                            <!-- Default/Catch-all Icon -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path d="M11 2a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM5 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2z"/></svg>
+                                            <span>{{ field.label }}</span>
+                                        {% endif %}
+                                    </span>
+                                    
+                                    <!-- Render the field directly (now has extra left padding to accommodate the label) -->
+                                    {{ field }}
+                                </div>
+                                
+                                {% if field.help_text %}
+                                    <small class="form-text text-muted ms-1 mt-1">{{ field.help_text|safe }}</small>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        
+                        <!-- Sign Up Button: full width and using the new success gradient -->
+                        <div class="d-grid mt-4">
+                            <button class="btn creative-button signup-button text-white shadow-sm" type="submit">
+                                Register Now
+                            </button>
+                        </div>
+                        
+                        <!-- Login Link -->
+                        <div class="text-center mt-4">
+                            <a class="text-decoration-none text-muted" href="{% url 'students:login' %}">
+                                Already have an account? **Sign in**
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

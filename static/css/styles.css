@@ -1,0 +1,5 @@
+body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #f5f7fb; }
+.sidebar { min-height: calc(100vh - 56px); }
+.card { border: none; border-radius: 12px; }
+.table-hover tbody tr:hover { background: rgba(13,110,253,0.04); }
+.navbar-brand img { height:36px; }

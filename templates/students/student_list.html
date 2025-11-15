@@ -1,0 +1,121 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+    {% load static %}
+
+    <style>
+        /* Base background matches the forms for consistency */
+        body {
+            background-color: #f0f4f8; 
+        }
+
+        /* Card Styling for Student List Items */
+        .student-card {
+            border: none;
+            border-radius: 1rem; /* Rounded corners for modern look */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Soft initial shadow */
+            transition: all 0.3s ease;
+        }
+
+        .student-card:hover {
+            transform: translateY(-5px); /* Lift effect on hover */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* Deeper shadow on hover */
+        }
+        
+        .card-title a {
+            color: #4c51bf; /* Primary blue for names */
+            transition: color 0.2s;
+        }
+
+        .card-title a:hover {
+            color: #667eea;
+        }
+
+        /* Custom Add Student Button */
+        .add-student-btn {
+            background: linear-gradient(90deg, #4c51bf 0%, #667eea 100%);
+            border: none;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .add-student-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* NEW: Quick Guidance Action Button Style (Matches the purple from the form) */
+        .quick-guidance-btn {
+            background-color: #6b46c1; /* Guidance Purple */
+            color: white;
+            border: none;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.85rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        
+        .quick-guidance-btn:hover {
+            background-color: #805ad5;
+        }
+    </style>
+
+    <div class="d-flex justify-content-between align-items-center mb-5 border-bottom pb-3">
+        <h2 class="fw-bolder text-dark">🧑‍🎓 Student Directory</h2>
+        <a class="btn add-student-btn shadow-lg" href="{% url 'students:student_add' %}">
+            ➕ Guidance Form Record
+        </a>
+    </div>
+
+    {% if students %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for s in students %}
+                <div class="col">
+                    <div class="card student-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title mb-1">
+                                <a href="{% url 'students:student_detail' s.pk %}" class="text-decoration-none fw-bolder">
+                                    {{ s.first_name }} {{ s.last_name }}
+                                </a>
+                            </h5>
+                            <h6 class="card-subtitle mb-3 text-muted">ID: **{{ s.student_id }}**</h6>
+                            
+                            <ul class="list-unstyled mt-3 mb-0">
+                                <li class="mb-2 d-flex align-items-center">
+                                    <span class="fw-semibold me-2 text-secondary">📚 Course:</span> 
+                                    <span class="text-dark">{{ s.course }}</span>
+                                </li>
+                                <li class="d-flex align-items-center">
+                                    <span class="fw-semibold me-2 text-secondary">📈 Level:</span> 
+                                    <span class="badge rounded-pill bg-warning text-dark px-3 py-2">{{ s.get_level_display }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center p-3">
+                            
+                            <div>
+                                <a class="btn btn-sm btn-outline-secondary me-2 rounded-3" href="{% url 'students:student_edit' s.pk %}">
+                                    Edit
+                                </a>
+                                <form method="post" action="{% url 'students:student_delete' s.pk %}" style="display:inline" onsubmit="return confirm('Are you sure you want to delete {{ s.first_name }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center mt-5 p-5 border-2" role="alert" style="border-radius: 1rem;">
+            <h4 class="alert-heading fw-bolder">Nothing to See Here! 🧐</h4>
+            <p>It looks like there are **no students** in the database yet. Click the button above to begin the enrollment process.</p>
+        </div>
+    {% endif %}
+
+{% endblock %}
